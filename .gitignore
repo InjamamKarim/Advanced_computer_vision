@@ -1,0 +1,23 @@
+# Jupyter Notebook
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Datasets & Model Checkpoints
+*.pth
+*.pt
+*.ckpt
+*.zip
+val2017/
+data/
+
+# OS
+.DS_Store
+Thumbs.db
