@@ -1,6 +1,6 @@
 # Advanced Computer Vision
 
-A three-part progression through modern computer vision—moving from **building Transformer attention mechanisms from first principles**, to **anchor-free and set-based object detection**, to **instance re-identification (ReID) and multi-object tracking (MOT)** in video.
+A four-part progression through modern computer vision—moving from **building Transformer attention mechanisms from first principles**, to **anchor-free and set-based object detection**, to **instance re-identification (ReID) and multi-object tracking (MOT)** in video, and finally **fine-tuning pretrained Deformable DETR** with modern Hugging Face tooling.
 
 ---
 
@@ -17,6 +17,9 @@ Each notebook builds on the core ideas of the previous one:
 3. **Part 3 — Recognizing & Tracking Instances Across Time**  
    Extending spatial detection into temporal video understanding, we first train a **ResNet-50 instance discrimination (ReID)** model with Triplet Margin Loss and data augmentations on 114 segmented horse crops, comparing background masking (`multiply`) vs. alpha-channel concatenation (`concat`) and inspecting embedding clusters via **t-SNE**. We then build a **Multi-Object Tracker** combining IoU association, **Hungarian assignment**, and an **8-state Kalman filter** to track horses across 7 video sequences and render side-by-side comparison videos.
 
+4. **Part 4 — Productionizing Set-Based Detection with Deformable DETR**  
+   Closing the loop from our custom DETR prototype in Part 2 to an end-to-end modern pipeline, we fine-tune **`SenseTime/deformable-detr`** on the **COCO80** dataset using Hugging Face `transformers`, `datasets`, and `albumentations`, followed by `pycocotools` mAP evaluation and single-image inference visualization.
+
 ---
 
 ## Repository Structure
@@ -28,7 +31,8 @@ Advanced_computer_vision/
 └── notebooks/
     ├── 01_vision_transformer_from_scratch.ipynb
     ├── 02_object_detection_detr_and_fcos.ipynb
-    └── 03_reid_and_multi_object_tracking.ipynb
+    ├── 03_reid_and_multi_object_tracking.ipynb
+    └── 04_deformable_detr_fine_tuning.ipynb
 ```
 
 ---
@@ -64,11 +68,18 @@ Advanced_computer_vision/
     - **8-state Kalman Filter** (`[x, y, w, h, vx, vy, vw, vh]`) integrated into `simple_IOU_tracker` to smooth trajectories and handle appearing/disappearing detections.
     - Rendered annotated side-by-side comparison videos (`horse_1_combined.mp4` through `horse_7_combined.mp4`).
 
+### 4. [Deformable DETR Fine-Tuning on COCO80](notebooks/04_deformable_detr_fine_tuning.ipynb)
+- **Key Components:**
+  - End-to-end object detection pipeline using Hugging Face `DeformableDetrImageProcessor` and `DeformableDetrForObjectDetection` (`SenseTime/deformable-detr`) with optional backbone freezing.
+  - `albumentations` augmentation pipeline (`800×800` resize, horizontal flip, color jitter, ImageNet normalization) wrapped in a custom `COCODetectionDataset`.
+  - Fine-tuning via Hugging Face `Trainer`, evaluation with `pycocotools` (`mAP@0.5:0.95`, `mAP@0.5`), and single-image inference visualization.
+
 ---
 
 ## Tech Stack
 
 - **Core:** Python 3, PyTorch, Torchvision
+- **Transformers & Augmentation:** Hugging Face `transformers`, `datasets`, `albumentations`
 - **Scientific & Vision:** NumPy, SciPy (`linear_sum_assignment`), scikit-learn (`TSNE`, `confusion_matrix`), OpenCV (`cv2`), Pillow, `pycocotools`
 - **Visualization & Utilities:** Matplotlib, Seaborn, `tqdm`, `fastprogress`, Pandas
 
@@ -80,3 +91,4 @@ Large datasets, checkpoints, and video files are excluded from version control (
 - **Notebook 1:** `exercise1_data.pth` (pre-tokenized attention/RoPE/CIFAR-100 tensors).
 - **Notebook 2:** MS COCO `val2017` images (`http://images.cocodataset.org/zips/val2017.zip`) and corresponding subset annotation JSONs.
 - **Notebook 3:** MS COCO `val2017`, `horse_annotations.json`, `horse_tracking_detections.json`, and the horse tracking video archive (`horse.zip`).
+- **Notebook 4:** COCO 2017 dataset loaded via Hugging Face `datasets` (`SenseTime/deformable-detr` pretrained weights).
